@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大甲媽祖遶境進香 2026｜9天8夜完整導覽</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+  :root {
+    --red: #BF360C; --orange: #E65100; --gold: #F9A825;
+    --green: #1B5E20; --blue: #1565C0; --dark: #1a1a1a;
+    --text: #2d2d2d; --sub: #666; --border: #e0d8d0;
+    --bg: #fdf8f3; --card: #fff;
+    --serif: 'Georgia', '標楷體', serif;
+    --sans: 'Helvetica Neue', '微軟正黑體', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: var(--sans); background: var(--bg); color: var(--text); }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 2000;
+    background: rgba(26,10,4,.95); backdrop-filter: blur(8px);
+    display: flex; align-items: center; gap: 0; height: 54px;
+    border-bottom: 1px solid rgba(255,200,100,.15);
+  }
+  .nav-brand { padding: 0 20px; font-size: 15px; font-weight: 500; color: #f5deb3; white-space: nowrap; }
+  .nav-brand span { color: var(--gold); }
+  .nav-links { display: flex; flex: 1; overflow-x: auto; }
+  .nav-links a {
+    padding: 0 14px; height: 54px; display: flex; align-items: center;
+    font-size: 12px; color: rgba(255,255,255,.7); text-decoration: none;
+    white-space: nowrap; border-bottom: 2px solid transparent; transition: all .2s;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  /* ── HERO ── */
+  #hero {
+    margin-top: 54px; height: 420px; position: relative; overflow: hidden;
+    background: linear-gradient(135deg, #1a0a04 0%, #3d1a0a 40%, #1a0a04 100%);
+    display: flex; align-items: center; justify-content: center; text-align: center;
+  }
+  .hero-pattern {
+    position: absolute; inset: 0; opacity: .06;
+    background-image: repeating-linear-gradient(45deg, #f5deb3 0, #f5deb3 1px, transparent 0, transparent 50%);
+    background-size: 20px 20px;
+  }
+  .hero-content { position: relative; z-index: 1; padding: 20px; }
+  .hero-lanterns { font-size: 36px; margin-bottom: 12px; }
+  .hero-title { font-size: clamp(26px,5vw,48px); font-weight: 700; color: #f5deb3; font-family: var(--serif); line-height: 1.2; }
+  .hero-title span { color: var(--gold); }
+  .hero-sub { margin-top: 12px; font-size: 14px; color: rgba(245,222,179,.7); line-height: 1.8; }
+  .hero-badges { margin-top: 20px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .badge {
+    padding: 5px 14px; border-radius: 20px; font-size: 11px; font-weight: 500;
+    background: rgba(249,168,37,.15); border: 1px solid rgba(249,168,37,.4); color: var(--gold);
+  }
+
+  /* ── SECTION ── */
+  section { padding: 64px 20px; max-width: 1100px; margin: 0 auto; }
+  section + section { border-top: 1px solid var(--border); }
+  .sec-label { font-size: 11px; font-weight: 600; letter-spacing: 2px; color: var(--orange); text-transform: uppercase; margin-bottom: 8px; }
+  .sec-title { font-size: clamp(22px,3.5vw,32px); font-weight: 700; color: var(--dark); font-family: var(--serif); line-height: 1.3; }
+  .sec-desc { margin-top: 10px; font-size: 14px; color: var(--sub); line-height: 1.8; max-width: 680px; }
+
+  /* ── TIMELINE ── */
+  .timeline { margin-top: 36px; position: relative; padding-left: 30px; }
+  .timeline::before { content:''; position: absolute; left: 8px; top: 6px; bottom: 0; width: 2px; background: linear-gradient(to bottom, var(--red), var(--gold)); }
+  .tl-item { position: relative; margin-bottom: 36px; }
+  .tl-dot { position: absolute; left: -26px; top: 4px; width: 14px; height: 14px; border-radius: 50%; background: var(--orange); border: 2px solid white; box-shadow: 0 0 0 3px rgba(230,81,0,.2); }
+  .tl-year { font-size: 11px; font-weight: 700; color: var(--orange); letter-spacing: 1px; margin-bottom: 4px; }
+  .tl-text { font-size: 14px; line-height: 1.9; color: var(--text); }
+  .tl-text strong { color: var(--dark); }
+
+  /* ── MAP SECTION ── */
+  #map-section { max-width: 100%; padding: 64px 0 0; }
+  .map-inner { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+  #map-container {
+    margin-top: 28px; display: flex; height: 620px;
+    border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    box-shadow: 0 4px 24px rgba(0,0,0,.1);
+  }
+  #map-sidebar {
+    width: 240px; flex-shrink: 0; overflow-y: auto;
+    background: var(--card); border-right: 1px solid var(--border);
+  }
+  .map-ctrl { padding: 10px 12px; border-bottom: 1px solid var(--border); background: #fdf6ee; }
+  .map-ctrl label { font-size: 10px; color: var(--sub); display: block; margin-bottom: 5px; font-weight: 500; }
+  .map-ctrl select { font-size: 11px; width: 100%; padding: 4px 6px; border: 1px solid var(--border); border-radius: 5px; background: white; }
+  .map-togrow { display: flex; align-items: center; gap: 6px; font-size: 10px; color: var(--sub); cursor: pointer; padding: 2px 0; }
+  .map-togrow input { margin: 0; }
+  .day-sec-hd { padding: 7px 12px 4px; font-size: 9px; font-weight: 700; color: var(--sub); letter-spacing: 1px; text-transform: uppercase; background: #f9f5f1; border-bottom: 1px solid var(--border); }
+  .day-item { display: flex; align-items: flex-start; gap: 8px; padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #f3ede6; transition: background .15s; }
+  .day-item:hover { background: #fdf3e6; }
+  .day-item.active { background: #fff3e0; border-left: 3px solid var(--orange); }
+  .day-item.active .d-circle { background: var(--orange); }
+  .d-circle { width: 20px; height: 20px; border-radius: 50%; background: #8D6E63; color: white; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .d-label { font-size: 11px; font-weight: 500; color: var(--dark); line-height: 1.3; }
+  .d-sub { font-size: 10px; color: var(--sub); margin-top: 1px; }
+  #mapwrap { flex: 1; position: relative; }
+  #the-map { width: 100%; height: 100%; }
+  .map-legend { position: absolute; top: 8px; right: 8px; background: rgba(255,255,255,.93); border: 1px solid #ddd; border-radius: 7px; padding: 8px 10px; font-size: 10px; z-index: 999; color: #555; }
+  .leg-row { display: flex; align-items: center; gap: 5px; margin-bottom: 3px; }
+  .leg-row:last-child { margin-bottom: 0; }
+  .leg-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  #map-info-panel {
+    position: absolute; bottom: 0; left: 0; right: 0; z-index: 1000;
+    background: white; border-top: 1px solid var(--border);
+    padding: 12px 16px 14px; transform: translateY(100%); transition: transform .25s;
+    max-height: 190px; overflow-y: auto;
+  }
+  #map-info-panel .pi-tag { font-size: 10px; font-weight: 600; color: var(--orange); margin-bottom: 3px; }
+  #map-info-panel h4 { font-size: 13px; font-weight: 600; color: var(--dark); margin-bottom: 5px; }
+  #map-info-panel p { font-size: 11px; color: var(--sub); line-height: 1.7; }
+  #map-info-panel .pi-addr { font-size: 10px; color: var(--sub); margin-top: 6px; opacity: .7; }
+  #pi-close { position: absolute; top: 10px; right: 12px; cursor: pointer; font-size: 20px; color: var(--sub); }
+
+  /* ── TEMPLE CARDS ── */
+  .temple-grid { margin-top: 32px; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px,1fr)); gap: 20px; }
+  .temple-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    overflow: hidden; transition: box-shadow .2s, transform .2s;
+  }
+  .temple-card:hover { box-shadow: 0 6px 24px rgba(0,0,0,.1); transform: translateY(-2px); }
+  .tc-head { padding: 14px 16px 10px; border-bottom: 1px solid var(--border); background: linear-gradient(135deg, #fdf3e6, #fff); }
+  .tc-tag { font-size: 10px; font-weight: 600; color: var(--orange); margin-bottom: 4px; }
+  .tc-name { font-size: 15px; font-weight: 700; color: var(--dark); font-family: var(--serif); }
+  .tc-body { padding: 12px 16px 14px; }
+  .tc-desc { font-size: 12.5px; line-height: 1.8; color: var(--sub); }
+  .tc-addr { margin-top: 10px; font-size: 11px; color: var(--sub); opacity: .8; }
+
+  /* ── RITUALS ── */
+  .ritual-grid { margin-top: 32px; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px,1fr)); gap: 14px; }
+  .ritual-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 9px;
+    padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start;
+    transition: box-shadow .2s;
+  }
+  .ritual-card:hover { box-shadow: 0 3px 12px rgba(0,0,0,.08); }
+  .ritual-num { width: 32px; height: 32px; border-radius: 50%; background: var(--red); color: white; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .ritual-title { font-size: 13px; font-weight: 700; color: var(--dark); margin-bottom: 4px; }
+  .ritual-desc { font-size: 11.5px; color: var(--sub); line-height: 1.7; }
+
+  /* ── LANDMARKS ── */
+  .landmark-list { margin-top: 32px; display: flex; flex-direction: column; gap: 20px; }
+  .landmark-item { display: flex; gap: 18px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; }
+  .lm-icon { font-size: 28px; flex-shrink: 0; }
+  .lm-title { font-size: 15px; font-weight: 700; color: var(--dark); margin-bottom: 6px; font-family: var(--serif); }
+  .lm-desc { font-size: 13px; color: var(--sub); line-height: 1.8; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: #1a0a04; color: rgba(245,222,179,.6);
+    text-align: center; padding: 32px 20px; font-size: 12px; line-height: 2;
+    border-top: 1px solid rgba(249,168,37,.15);
+  }
+  footer strong { color: var(--gold); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">🏮 <span>大甲媽祖</span>遶境 2026</div>
+  <div class="nav-links">
+    <a href="#history">歷史沿革</a>
+    <a href="#map-section">遶境地圖</a>
+    <a href="#temples">駐駕宮廟</a>
+    <a href="#rituals">十大典禮</a>
+    <a href="#landmarks">地標景點</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div id="hero">
+  <div class="hero-pattern"></div>
+  <div class="hero-content">
+    <div class="hero-lanterns">🏮🏮🏮</div>
+    <div class="hero-title">大甲媽祖遶境進香<br><span>九天八夜・完整導覽</span></div>
+    <div class="hero-sub">
+      橫跨台中・彰化・雲林・嘉義 四縣市　｜　全程約 340 公里<br>
+      國家重要無形文化資產（民國97年指定）
+    </div>
+    <div class="hero-badges">
+      <span class="badge">🗓 農曆三月出發</span>
+      <span class="badge">📍 大甲 → 新港</span>
+      <span class="badge">🚶 9天8夜</span>
+      <span class="badge">🏛 清雍正8年起源（1730年）</span>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<section id="history">
+  <div class="sec-label">History & Origin</div>
+  <div class="sec-title">遶境歷史沿革</div>
+  <div class="sec-desc">從清雍正年間到現代，大甲媽祖遶境橫跨近三百年歷史，從福建湄洲進香演變為台灣最重要的宗教盛事。</div>
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-year">清雍正8年（1730年）</div>
+      <div class="tl-text"><strong>源起與湄洲進香：</strong>福建莆田人林永興奉請湄洲朝天閣天上聖母香火來臺，定居大甲。地方士紳後於現址建祠供奉，並維持每隔12年回福建湄洲朝天閣進香的傳統。</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-year">日治時期</div>
+      <div class="tl-text"><strong>轉向北港「割火進香」：</strong>因臺中大安港廢港，臺閩海線交通受阻，無法返回湄洲。大甲媽祖遂轉向北港朝天宮進行「割火進香」。因北港朝天宮曾回湄洲「合火」，大甲媽曾親切地稱北港為「娘家」，北港人則尊稱大甲媽為「姑婆」。</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-year">民國77年（1988年）</div>
+      <div class="tl-text"><strong>易名與轉往新港：</strong>為改變信徒認為「大甲媽是由北港分靈」的印象，董監事會決議將「進香」易名為「遶境進香」，並正式改往<strong>嘉義縣新港鄉奉天宮</strong>進香，此路線沿用至今。</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-year">民國97年（2008年）</div>
+      <div class="tl-text"><strong>列為國家重要文化資產：</strong>行程從最早的4天3夜演變至現今的<strong>9天8夜</strong>，橫跨台中、彰化、雲林、嘉義4縣市，長途達300多公里，正式被指定為「國家重要無形文化活動資產」。</div>
+    </div>
+  </div>
+</section>
+
+<!-- MAP -->
+<div id="map-section">
+  <div class="map-inner">
+    <div class="sec-label">Interactive Route Map</div>
+    <div class="sec-title">2026 遶境路線地圖</div>
+    <div class="sec-desc">根據 2026 年真實 KML 路線資料繪製，含去程（橘線）與回程（藍線）。點擊地圖節點或左側行程查看各天詳情。</div>
+  </div>
+  <div class="map-inner">
+    <div id="map-container">
+      <div id="map-sidebar">
+        <div class="map-ctrl">
+          <label>底圖樣式</label>
+          <select id="basemap-sel">
+            <option value="street">ESRI 街道圖</option>
+            <option value="topo">ESRI 地形圖</option>
+            <option value="imagery">ESRI 衛星圖</option>
+            <option value="hybrid">ESRI 衛星+標註</option>
+            <option value="gray">ESRI 灰階圖</option>
+          </select>
+          <div style="margin-top:8px">
+            <label class="map-togrow"><input type="checkbox" id="tog-go" checked> 去程路線</label>
+            <label class="map-togrow"><input type="checkbox" id="tog-back" checked> 回程路線</label>
+            <label class="map-togrow"><input type="checkbox" id="tog-all"> 顯示途中宮廟</label>
+          </div>
+        </div>
+        <div class="day-sec-hd">9天行程・點選查看</div>
+        <div id="day-list-map"></div>
+      </div>
+      <div id="mapwrap">
+        <div id="the-map"></div>
+        <div class="map-legend">
+          <div class="leg-row"><div class="leg-dot" style="background:#BF360C"></div>起駕/回鑾</div>
+          <div class="leg-row"><div class="leg-dot" style="background:#E65100"></div>主要駐駕宮廟</div>
+          <div class="leg-row"><div class="leg-dot" style="background:#FF7043;width:6px;height:6px"></div>途中宮廟</div>
+          <div class="leg-row"><div style="width:18px;border-top:2px dashed #E65100"></div>去程</div>
+          <div class="leg-row"><div style="width:18px;border-top:2px dashed #1565C0"></div>回程</div>
+        </div>
+        <div id="map-info-panel">
+          <span id="pi-close" onclick="closeMI()">×</span>
+          <div class="pi-tag" id="pi-tag"></div>
+          <h4 id="pi-title"></h4>
+          <p id="pi-desc"></p>
+          <div class="pi-addr" id="pi-addr"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TEMPLES -->
+<section id="temples">
+  <div class="sec-label">Key Temples</div>
+  <div class="sec-title">各停留駐駕宮廟介紹</div>
+  <div class="sec-desc">九天八夜中七座核心駐駕宮廟，每座都承載著獨特的宗教意義與地方文化。</div>
+  <div class="temple-grid">
+    <div class="temple-card">
+      <div class="tc-head"><div class="tc-tag">🔴 起點 & 終點｜D1 起駕・D9 安座</div><div class="tc-name">大甲鎮瀾宮</div></div>
+      <div class="tc-body">
+        <div class="tc-desc">建於清雍正年間，大甲地區53庄的信仰中心，主祀天上聖母。每年農曆三月子時鞭炮齊鳴起駕，九天後回鑾安座，萬人空巷迎接媽祖歸來。</div>
+        <div class="tc-addr">📍 台中市大甲區順天路158號　📞 04-2676-3522</div>
+      </div>
+    </div>
+    <div class="temple-card">
+      <div class="tc-head"><div class="tc-tag">🟠 D1 駐駕（去程）</div><div class="tc-name">彰化市南瑤宮</div></div>
+      <div class="tc-body">
+        <div class="tc-desc">中部著名媽祖廟，去程第一晚駐駕地，見證大甲媽南下首站熱潮。信眾在此過夜休憩，翌日繼續往南行進。</div>
+        <div class="tc-addr">📍 彰化縣彰化市南瑤里南瑤路43號　📞 04-7222893</div>
+      </div>
+    </div>
+    <div class="temple-card">
+      <div class="tc-head"><div class="tc-tag">🟠 D2 駐駕・D5 駐駕（回程）</div><div class="tc-name">西螺鎮福興宮</div></div>
+      <div class="tc-body">
+        <div class="tc-desc">俗稱「老大媽」，去程與回程皆駐駕的重要據點。每回媽祖鑾轎踏上西螺大橋，兩側煙火齊放，場面震撼壯觀。</div>
+        <div class="tc-addr">📍 雲林縣西螺鎮福興里延平路180號　📞 05-5865490</div>
+      </div>
+    </div>
+    <div class="temple-card">
+      <div class="tc-head"><div class="tc-tag">🟢 D3-D4 駐駕・D4 祝壽大典</div><div class="tc-name">新港鄉奉天宮</div></div>
+      <div class="tc-body">
+        <div class="tc-desc">遶境的最南端目的地，是舉行重大祈福與祝壽大典之處。D4清晨祝壽典禮萬人齊聚三跪九叩，著名的「炸虎爺轎」儀式火花四射，是整個遶境活動的最高潮。</div>
+        <div class="tc-addr">📍 嘉義縣新港鄉大興村新民路53號　📞 05-3742034</div>
+      </div>
+    </div>
+    <div class="temple-card">
+      <div class="tc-head"><div class="tc-tag">🟠 D6 駐駕（回程）</div><div class="tc-name">北斗鎮奠安宮</div></div>
+      <div class="tc-body">
+        <div class="tc-desc">北斗當地的信仰中心，恭迎回鑾媽祖鑾轎。緊鄰北斗大夜市，媽祖駐駕期間百年老店北斗肉圓飄香，信眾熱情補充體力。</div>
+        <div class="tc-addr">📍 彰化縣北斗鎮光復里鬥苑路1段120號　📞 04-8882275</div>
+      </div>
+    </div>
+    <div class="temple-card">
+      <div class="tc-head"><div class="tc-tag">🟠 D7 駐駕（回程）</div><div class="tc-name">彰化市天后宮</div></div>
+      <div class="tc-body">
+        <div class="tc-desc">回程進入彰化市區後的駐駕地。夜間彰化市區遶境陣頭熱鬧，信徒爭相鑽轎腳祈求平安，是彰化市民最期待的年度盛事。</div>
+        <div class="tc-addr">📍 彰化縣彰化市大同里永樂街18號　📞 04-7220933</div>
+      </div>
+    </div>
+    <div class="temple-card">
+      <div class="tc-head"><div class="tc-tag">🟠 D8 駐駕（回程）</div><div class="tc-name">清水區朝興宮</div></div>
+      <div class="tc-body">
+        <div class="tc-desc">回鑾安座前的最後一個駐駕點。信眾在此最後一夜休憩，夜行燈龍蜿蜒壯觀，隔日即正式返回大甲鎮瀾宮完成全程。</div>
+        <div class="tc-addr">📍 台中市清水區下湳里中山路436號　📞 04-26227560</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RITUALS -->
+<section id="rituals">
+  <div class="sec-label">The 10 Major Rituals</div>
+  <div class="sec-title">遶境十大典禮儀式</div>
+  <div class="sec-desc">大甲媽祖遶境進香有十大典禮，每項儀式都具有深厚的宗教意涵，從元宵節的筊筶到安座，環環相扣。</div>
+  <div class="ritual-grid">
+    <div class="ritual-card"><div class="ritual-num">1</div><div><div class="ritual-title">筊筶</div><div class="ritual-desc">於元宵節舉行，透過擲筊請示媽祖，決定當年度啟程的日期與時辰。</div></div></div>
+    <div class="ritual-card"><div class="ritual-num">2</div><div><div class="ritual-title">豎旗</div><div class="ritual-desc">豎起進香指揮旗，昭告天下遶境進香各項活動正式啟動。</div></div></div>
+    <div class="ritual-card"><div class="ritual-num">3</div><div><div class="ritual-title">祈安</div><div class="ritual-desc">出發前一天下午3點舉行，祈求媽祖庇佑整趟行程平安順利。</div></div></div>
+    <div class="ritual-card"><div class="ritual-num">4</div><div><div class="ritual-title">上轎</div><div class="ritual-desc">出發前一日，恭請天上聖母神尊登上鑾轎，準備出巡。</div></div></div>
+    <div class="ritual-card"><div class="ritual-num">5</div><div><div class="ritual-title">起駕</div><div class="ritual-desc">媽祖鑾轎由神轎班人員抬起，在震天炮聲中正式出發，萬人送行。</div></div></div>
+    <div class="ritual-card"><div class="ritual-num">6</div><div><div class="ritual-title">駐駕</div><div class="ritual-desc">抵達目的地新港奉天宮後，媽祖神尊離轎登殿安座，信眾前往參拜。</div></div></div>
+    <div class="ritual-card"><div class="ritual-num">7</div><div><div class="ritual-title">祈福</div><div class="ritual-desc">抵達新港隔日清晨5時，在奉天宮大殿舉行祈福典禮，為萬民祈求福祉。</div></div></div>
+    <div class="ritual-card"><div class="ritual-num">8</div><div><div class="ritual-title">祝壽</div><div class="ritual-desc">祈福後上午8時舉行。信徒齊聚三跪九叩為媽祖祝壽誦經，為活動最高潮。</div></div></div>
+    <div class="ritual-card"><div class="ritual-num">9</div><div><div class="ritual-title">回駕</div><div class="ritual-desc">祝壽大典後，再恭請媽祖登鑾轎，啟程返回大甲鎮瀾宮。</div></div></div>
+    <div class="ritual-card"><div class="ritual-num">10</div><div><div class="ritual-title">安座</div><div class="ritual-desc">歷經9天8夜，媽祖回到大甲鎮瀾宮登殿安座，眾人叩謝，活動圓滿落幕。</div></div></div>
+  </div>
+</section>
+
+<!-- LANDMARKS -->
+<section id="landmarks">
+  <div class="sec-label">Iconic Landmarks</div>
+  <div class="sec-title">象徵性地標介紹</div>
+  <div class="sec-desc">遶境途中幾處最具代表性的地標，每年吸引媒體與信眾高度關注，是遶境最經典的畫面所在。</div>
+  <div class="landmark-list">
+    <div class="landmark-item">
+      <div class="lm-icon">🌉</div>
+      <div>
+        <div class="lm-title">大肚橋（烏溪）</div>
+        <div class="lm-desc">隊伍由台中市進入彰化縣的縣市交界邊界。每年數以萬計的香客隨鑾轎徒步跨越大橋，場面極其壯觀，是遶境第一天最重要的跨縣市象徵地標。</div>
+      </div>
+    </div>
+    <div class="landmark-item">
+      <div class="lm-icon">🚇</div>
+      <div>
+        <div class="lm-title">彰化市民生地下道</div>
+        <div class="lm-desc">每年去程第一晚通過時，往往吸引全台媒體與大量信眾高度關注。此處圍觀人潮極多，是遶境動線中張力最高、最熱鬧的指標性路段，也是各大新聞的必拍場景。</div>
+      </div>
+    </div>
+    <div class="landmark-item">
+      <div class="lm-icon">🌊</div>
+      <div>
+        <div class="lm-title">西螺大橋（濁水溪）</div>
+        <div class="lm-desc">橫跨濁水溪、連結彰化縣與雲林縣的紅色鋼骨大橋。當媽祖鑾轎踏上西螺大橋，兩側煙火齊放，紅色橋身與長長香客隊伍交織成最經典的遶境畫面，去程回程各經過一次。</div>
+      </div>
+    </div>
+    <div class="landmark-item">
+      <div class="lm-icon">🐯</div>
+      <div>
+        <div class="lm-title">新港虎爺地（新港入庄）</div>
+        <div class="lm-desc">隊伍正式進入目的地新港鄉後，在地宮廟陣頭與信眾展開熱烈迎接儀式。特別是新港奉天宮著名的「虎爺吃炮」儀式，將熱鬧氣氛燃燒到最高點，是整趟遶境最震撼的民俗場景之一。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div>🏮 <strong>大甲鎮瀾宮</strong> 媽祖遶境進香 2026</div>
+  <div>國家重要無形文化資產｜台中市大甲區順天路158號</div>
+  <div style="margin-top:8px;font-size:11px;opacity:.5">地圖資料依據 2026 真實 KML 遶境路線繪製・底圖來源：ESRI World Street Map</div>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const ESRI = {
+  street:  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+  topo:    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+  imagery: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+  gray:    'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+  labels:  'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+};
+
+const DAYS=[
+  {d:1,c:'#E65100',label:'D1 起駕',title:'大甲 → 彰化南瑤宮',route:'大甲→清水→沙鹿→大肚→彰化',
+   desc:'農曆三月初一子時，大甲鎮瀾宮萬炮齊鳴起駕。途經清水慈雲宮、朝興宮、沙鹿南斗宮（2026年新增03:45站）、大肚萬興宮，跨越大肚溪進入彰化，首日駐駕南瑤宮。'},
+  {d:2,c:'#F57C00',label:'D2 西螺',title:'彰化南瑤宮 → 西螺福興宮',route:'彰化→員林→永靖→溪州→西螺',
+   desc:'穿越彰化平原，途經員林、永靖、北斗奠安宮，夜跨西螺大橋濁水溪，萬人夜行場面壯觀。抵達西螺福興宮駐駕。（2026年調整：刪除02:30大村太微殿）'},
+  {d:3,c:'#F9A825',label:'D3 新港',title:'西螺 → 新港奉天宮',route:'西螺→二崙→虎尾→土庫→元長→新港',
+   desc:'穿越雲林翠綠稻田，途經二崙、虎尾城隍廟、土庫順天宮、元長各宮廟，傍晚抵達嘉義新港鄉。虎爺吃炮儀式震撼人心，駐駕奉天宮，全程最南端。'},
+  {d:4,c:'#2E7D32',label:'D4 祝壽',title:'新港奉天宮 祝壽大典',route:'新港奉天宮 駐駕→回駕',
+   desc:'清晨5時祈福典禮，上午8時祝壽大典萬人三跪九叩。下午炸虎爺轎火花四射，入夜回駕典禮正式啟程北返，是整趟遶境最高潮所在。'},
+  {d:5,c:'#1565C0',label:'D5 回程',title:'新港 → 西螺福興宮',route:'新港→元長→土庫→虎尾→西螺',
+   desc:'回駕啟程北返，沿路各地再次盛情迎駕，民間自發提供食物飲水，展現台灣熱情民風。再次駐駕西螺福興宮。'},
+  {d:6,c:'#1976D2',label:'D6 北斗',title:'西螺 → 北斗奠安宮',route:'西螺→溪州→田尾→北斗',
+   desc:'繼續北返，途經溪州、田尾花卉聚落，抵達北斗奠安宮駐駕。北斗大夜市熱鬧開市，百年北斗肉圓飄香迎接信眾。'},
+  {d:7,c:'#1976D2',label:'D7 彰化',title:'北斗 → 彰化天后宮',route:'北斗→永靖→員林→花壇→彰化',
+   desc:'途經白沙坑文德宮（全台唯一戴烏紗帽土地公），彰化市區夜間遶境陣頭熱鬧，信徒爭相鑽轎腳，駐駕彰化天后宮。'},
+  {d:8,c:'#1565C0',label:'D8 清水',title:'彰化 → 清水朝興宮',route:'彰化→大肚→沙鹿→清水',
+   desc:'北返跨大肚溪橋，夜行燈龍蜿蜒壯觀。途經「潭仔墘點心站」免費補給，抵達清水朝興宮駐駕，距大甲僅咫尺之遙。'},
+  {d:9,c:'#BF360C',label:'D9 回鑾',title:'清水 → 大甲 回鑾安座',route:'清水→大甲（安座）',
+   desc:'花車夾道迎接媽祖回鑾，大甲鎮萬人空巷。神轎回到鎮瀾宮舉行安座典禮，叩謝媽祖庇佑，9天8夜340公里圓滿落幕。'},
+];
+
+const STOPS=[
+  {name:'大甲鎮瀾宮',tag:'D1 起駕・D9 回鑾安座',lat:24.34545,lng:120.623053,type:'start',addr:'台中市大甲區順天路158號',tel:'04-2676-3522',
+   desc:'大甲媽祖遶境的起點與終點。每年農曆三月子時鞭炮齊鳴起駕，九天後回鑾安座，萬人空巷迎接媽祖歸來。'},
+  {name:'彰化南瑤宮',tag:'D1 駐駕',lat:24.0677445,lng:120.5385258,type:'main',addr:'彰化縣彰化市南瑤里南瑤路43號',tel:'04-7222893',
+   desc:'去程第一天駐駕，彰化最知名媽祖廟。信眾在此休憩過夜，翌日繼續南下。'},
+  {name:'西螺福興宮',tag:'D2 駐駕・D5 駐駕（回程）',lat:23.8015342,lng:120.4606658,type:'main',addr:'雲林縣西螺鎮福興里延平路180號',tel:'05-5865490',
+   desc:'去回程各駐駕一次的重要宮廟。每次踏上西螺大橋，兩側煙火齊放，場面震撼壯觀。'},
+  {name:'新港奉天宮',tag:'D3-D4 駐駕・D4 祝壽大典',lat:23.556508,lng:120.3479,type:'end',addr:'嘉義縣新港鄉大興村新民路53號',tel:'05-3742034',
+   desc:'遶境最南端終點與祝壽聖地。D4祝壽大典三跪九叩、炸虎爺轎儀式，是整個遶境的最高潮。'},
+  {name:'北斗奠安宮',tag:'D6 駐駕（回程）',lat:23.872344,lng:120.525446,type:'main',addr:'彰化縣北斗鎮光復里鬥苑路1段120號',tel:'04-8882275',
+   desc:'回程第6天駐駕於北斗，緊鄰北斗大夜市，百年北斗肉圓是信眾最愛的在地美食。'},
+  {name:'彰化天后宮',tag:'D7 駐駕（回程）',lat:24.0763858,lng:120.5435551,type:'main',addr:'彰化縣彰化市大同里永樂街18號',tel:'04-7220933',
+   desc:'回程第7天駐駕，夜間彰化市區遶境陣頭熱鬧，信徒爭相鑽轎腳，為彰化市年度盛事。'},
+  {name:'清水朝興宮',tag:'D8 駐駕（回程）',lat:24.280662,lng:120.581249,type:'main',addr:'台中市清水區下湳里中山路436號',tel:'04-26227560',
+   desc:'回程倒數第二站，距大甲咫尺之遙。信眾在此最後一夜休息，隔日隨媽祖回甲完成全程。'},
+];
+
+const GO_ROUTE=[[24.34545,120.623053],[24.29997,120.595381],[24.280662,120.581248],[24.23754,120.56072],[24.2178351,120.567603],[24.1592471,120.544922],[24.1036894,120.548460],[24.0677445,120.5385258],[23.9600931,120.570770],[23.9213639,120.546476],[23.8723444,120.525445],[23.8522916,120.511762],[23.8015342,120.4606658],[23.7554432,120.416331],[23.7017999,120.391556],[23.676449,120.390729],[23.643252,120.360513],[23.590414,120.355156],[23.566179,120.350545],[23.556508,120.3479]];
+const BACK_ROUTE=[[23.556508,120.3479],[23.590414,120.355156],[23.619691,120.355324],[23.643252,120.360513],[23.676449,120.390729],[23.7017999,120.391556],[23.7502592,120.412108],[23.7891832,120.450123],[23.8015342,120.4606658],[23.8522916,120.511762],[23.8723444,120.525445],[23.9213639,120.546476],[23.9600931,120.570770],[24.0677445,120.5385258],[24.0763858,120.5435551],[24.1036894,120.548460],[24.2178351,120.567603],[24.280662,120.581248],[24.34545,120.623053]];
+const SIDE_TEMPLES=[{n:'清水慈雲宮',lat:24.29997,lng:120.595381},{n:'沙鹿南斗宮(2026新增)',lat:24.2178351,lng:120.567603},{n:'大肚萬興宮',lat:24.1592471,lng:120.544922},{n:'彰化茄苳王公廟',lat:24.1036894,lng:120.548460},{n:'員林福寧宮',lat:23.9600931,lng:120.570770},{n:'永靖永安宮',lat:23.9213639,lng:120.546476},{n:'溪州舊眉聖安宮',lat:23.8522916,lng:120.511762},{n:'二崙賜福宮',lat:23.7554432,lng:120.416331},{n:'虎尾城隍廟',lat:23.7017999,lng:120.391556},{n:'土庫順天宮',lat:23.676449,lng:120.390729},{n:'元長安西府',lat:23.643252,lng:120.360513}];
+
+let map, baseTile, labelTile, goLayer, backLayer, sideLayer;
+
+function getTiles(k){
+  if(k==='hybrid') return [L.tileLayer(ESRI.imagery,{maxZoom:18,attribution:'ESRI'}), L.tileLayer(ESRI.labels,{maxZoom:18})];
+  return [L.tileLayer(ESRI[k]||ESRI.street,{maxZoom:18,attribution:'ESRI'}), null];
+}
+
+function initMap(){
+  map = L.map('the-map',{zoomControl:true,attributionControl:true}).setView([23.95,120.48],9);
+  const [t,l]=getTiles('street'); baseTile=t; labelTile=l;
+  baseTile.addTo(map); if(labelTile) labelTile.addTo(map);
+
+  goLayer = L.polyline(GO_ROUTE,{color:'#E65100',weight:3.5,dashArray:'8,5',opacity:.85}).addTo(map);
+  backLayer = L.polyline(BACK_ROUTE,{color:'#1565C0',weight:2.5,dashArray:'5,5',opacity:.7}).addTo(map);
+
+  sideLayer = L.layerGroup();
+  SIDE_TEMPLES.forEach(t=>L.circleMarker([t.lat,t.lng],{radius:5,fillColor:'#FF7043',color:'white',weight:1.5,fillOpacity:.9}).bindTooltip(t.n,{direction:'top',offset:[0,-5]}).addTo(sideLayer));
+
+  STOPS.forEach(s=>{
+    const col=s.type==='start'?'#BF360C':s.type==='end'?'#1B5E20':'#E65100';
+    const r=s.type==='start'?13:s.type==='end'?12:9;
+    L.circleMarker([s.lat,s.lng],{radius:r,fillColor:col,color:'white',weight:2.5,fillOpacity:1}).addTo(map).on('click',()=>showMI(s));
+  });
+
+  document.getElementById('basemap-sel').onchange=e=>{
+    map.removeLayer(baseTile); if(labelTile) map.removeLayer(labelTile);
+    const [nt,nl]=getTiles(e.target.value); baseTile=nt; labelTile=nl;
+    baseTile.addTo(map); baseTile.bringToBack();
+    if(labelTile){labelTile.addTo(map); labelTile.bringToBack();}
+    goLayer.bringToFront(); backLayer.bringToFront();
+  };
+  document.getElementById('tog-go').onchange=e=>e.target.checked?goLayer.addTo(map):map.removeLayer(goLayer);
+  document.getElementById('tog-back').onchange=e=>e.target.checked?backLayer.addTo(map):map.removeLayer(backLayer);
+  document.getElementById('tog-all').onchange=e=>e.target.checked?sideLayer.addTo(map):map.removeLayer(sideLayer);
+}
+
+function showMI(s){
+  document.getElementById('pi-tag').textContent=s.tag||'';
+  document.getElementById('pi-title').textContent=s.name;
+  document.getElementById('pi-desc').textContent=s.desc||'';
+  document.getElementById('pi-addr').textContent=(s.addr?'📍 '+s.addr:'')+(s.tel?'　📞 '+s.tel:'');
+  document.getElementById('map-info-panel').style.transform='translateY(0)';
+}
+function closeMI(){document.getElementById('map-info-panel').style.transform='translateY(100%)';}
+
+const flyTo={1:[24.06774,120.53853],2:[23.80153,120.46067],3:[23.55651,120.34790],4:[23.55651,120.34790],5:[23.80153,120.46067],6:[23.87234,120.52545],7:[24.07639,120.54356],8:[24.28066,120.58125],9:[24.34545,120.62305]};
+
+const dl=document.getElementById('day-list-map');
+DAYS.forEach((d,i)=>{
+  const row=document.createElement('div');
+  row.className='day-item';
+  row.innerHTML=`<div class="d-circle" style="background:${d.c}">${d.d}</div><div><div class="d-label">${d.label}・${d.title}</div><div class="d-sub">${d.route}</div></div>`;
+  row.onclick=()=>{
+    document.querySelectorAll('.day-item').forEach(r=>r.classList.remove('active'));
+    row.classList.add('active');
+    if(flyTo[d.d]) map.flyTo(flyTo[d.d],13,{duration:1.2});
+    document.getElementById('pi-tag').textContent='第'+d.d+'天｜'+d.label;
+    document.getElementById('pi-title').textContent=d.title;
+    document.getElementById('pi-desc').textContent=d.desc;
+    document.getElementById('pi-addr').textContent='路線：'+d.route;
+    document.getElementById('map-info-panel').style.transform='translateY(0)';
+  };
+  dl.appendChild(row);
+});
+
+// Nav active
+const sections=['history','map-section','temples','rituals','landmarks'];
+window.addEventListener('scroll',()=>{
+  const y=window.scrollY+80;
+  sections.forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el) return;
+    const a=document.querySelector(`nav a[href="#${id}"]`);
+    if(!a) return;
+    a.classList.toggle('active', y>=el.offsetTop && y<el.offsetTop+el.offsetHeight);
+  });
+});
+
+window.closeMI=closeMI;
+setTimeout(initMap,300);
+</script>
+</body>
+</html>
